@@ -58,7 +58,7 @@ class _MapScreenState extends State<MapScreen> {
     Future.delayed(Duration(seconds: 4));
 
     if (mapController != null) {
-      mapController?.moveCamera(
+      mapController?.animateCamera(
         CameraUpdate.newLatLng(
           LatLng(locationData.latitude ?? 25, locationData.longitude ?? 75),
         ),

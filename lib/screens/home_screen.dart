@@ -9,6 +9,15 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   static final List<_HomeModule> _modules = [
+
+    _HomeModule(
+      title: 'Other Widgets',
+      description: 'Other Widgets',
+      icon: Icons.table_bar,
+      color: Colors.purple,
+      route: RouteNames.table,
+    ),
+
     _HomeModule(
       title: 'Chat 2',
       description: 'Chat 2 ',

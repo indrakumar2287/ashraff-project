@@ -22,6 +22,7 @@ import 'package:shopping_app/screens/realtime_db/view/RealTimeDb.dart';
 import 'package:shopping_app/screens/splash_screen.dart';
 import 'package:shopping_app/screens/student/view/employee_list_screen.dart';
 import 'package:shopping_app/screens/student/view/firebase_realtime_lesson_screen.dart';
+import 'package:shopping_app/screens/table_widgets.dart';
 import 'package:shopping_app/screens/user_data_screen.dart';
 import 'package:shopping_app/screens/user_list_screen.dart';
 import 'package:shopping_app/services/local_db_sf.dart';
@@ -57,6 +58,7 @@ class MyApp extends StatelessWidget {
       getPages: [
         GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
         GetPage(name: RouteNames.qrScreen, page: () => const QrScreen()),
+        GetPage(name: RouteNames.table, page: () => const TableWidgets()),
         GetPage(name: RouteNames.home, page: () => const HomeScreen()),
         GetPage(
           name: RouteNames.employeeScreen,

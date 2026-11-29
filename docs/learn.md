@@ -133,3 +133,8 @@ https://www.diawi.com/.
 https://www.installonair.com/
 flutter_projects/ashraff-project/build/app/outputs/flutter-apk/
 ==
+
+
+// QR Code 
+// Google Map 
+// 
