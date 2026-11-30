@@ -1,6 +1,7 @@
 class RouteNames {
   static String splash = '/';
   static String home = '/home';
+  static String invoice = '/invoice';
   static String qrScreen = '/qr';
   static String table = '/table';
   static String employeeScreen = '/emp';
