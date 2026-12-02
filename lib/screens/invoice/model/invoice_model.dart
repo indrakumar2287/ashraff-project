@@ -4,14 +4,14 @@ class InvoiceModel {
     required this.invoiceNo,
      this.createdAt , 
     required this.salesManName,
-     this.items,
+    this.items,
      this.totalPrice = 0,
   });
 
    int invoiceNo;
    String customerName;
    String salesManName;
-   List<InvoiceItemModel>? items = [];
+  List<InvoiceItemModel>? items = [];
    double totalPrice;
    DateTime? createdAt = DateTime.now() ; 
 
@@ -29,13 +29,33 @@ class InvoiceItemModel {
     required this.id,
     required this.name,
     required this.price,
-    required this.quantity,
-    required this.imagePath,
+    this.quantity = 0,
+    this.imagePath,
   });
 
-  final int id;
-  final int name;
-  final int price;
-  final int quantity;
-  final List<String> imagePath;
+  int id;
+  String name;
+  int price;
+  int quantity;
+  List<String>? imagePath = [];
+}
+
+// =====
+
+class ItemMasterModel {
+  ItemMasterModel({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.imagePath,
+    this.quantity = 1,
+    this.isSelected = false,
+  });
+
+  int id;
+  String name;
+  int price;
+  bool isSelected;
+  int quantity;
+  List<String>? imagePath = [];
 }

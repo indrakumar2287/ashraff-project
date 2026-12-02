@@ -18,6 +18,7 @@ import 'package:shopping_app/screens/home_screen.dart';
 import 'package:shopping_app/screens/auth/view/login_screen.dart';
 import 'package:shopping_app/screens/images/view/image_widgets.dart';
 import 'package:shopping_app/screens/invoice/invoice_master_screen.dart';
+import 'package:shopping_app/screens/invoice/items_screen.dart';
 import 'package:shopping_app/screens/qr_screen.dart';
 import 'package:shopping_app/screens/realtime_db/view/RealTimeDb.dart';
 import 'package:shopping_app/screens/splash_screen.dart';
@@ -63,6 +64,7 @@ class MyApp extends StatelessWidget {
           page: () => const InvoiceMasterScreen(),
         ),
         GetPage(name: RouteNames.qrScreen, page: () => const QrScreen()),
+        GetPage(name: RouteNames.itemlsit, page: () => const ItemListScreen()),
         GetPage(name: RouteNames.table, page: () => const TableWidgets()),
         GetPage(name: RouteNames.home, page: () => const HomeScreen()),
         GetPage(

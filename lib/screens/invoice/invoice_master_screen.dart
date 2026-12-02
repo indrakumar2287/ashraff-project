@@ -26,8 +26,10 @@ class _InvoiceMasterScreenState extends State<InvoiceMasterScreen> {
           appBar: AppBar(
             title: Text("Invoices List"),
           ),
-          floatingActionButton: FloatingActionButton(onPressed: (){
-            Get.to(()=> InvoiceDetailsScreen()) ; 
+          floatingActionButton: FloatingActionButton(
+            onPressed: () async {
+              final value = await Get.to(() => InvoiceDetailsScreen());
+              print("Value > $value");
           }, child: Icon(Icons.add),),
           body: Column(
             children: [

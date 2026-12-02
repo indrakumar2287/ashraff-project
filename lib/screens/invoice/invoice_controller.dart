@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shopping_app/models/item_model.dart';
 import 'package:shopping_app/screens/invoice/model/invoice_model.dart';
 
 class InvoiceController extends GetxController {
@@ -64,4 +65,16 @@ class InvoiceController extends GetxController {
     _debounce?.cancel() ; 
     super.onClose();
   }
+
+
+
+  List<ItemMasterModel> items = [
+    ItemMasterModel(id: 001, name: "Mouse", price: 45),
+    ItemMasterModel(id: 002, name: "Keyboard", price: 34),
+    ItemMasterModel(id: 003, name: "Laptop", price: 123),
+    ItemMasterModel(id: 004, name: "Wire", price: 987),
+    ItemMasterModel(id: 005, name: "cable", price: 56),
+    ItemMasterModel(id: 006, name: "Screen", price: 345),
+    ItemMasterModel(id: 007, name: "Guard", price: 100),
+  ]; 
 }

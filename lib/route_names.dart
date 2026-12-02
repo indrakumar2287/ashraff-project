@@ -3,6 +3,7 @@ class RouteNames {
   static String home = '/home';
   static String invoice = '/invoice';
   static String qrScreen = '/qr';
+  static String itemlsit = '/itemlsit';
   static String table = '/table';
   static String employeeScreen = '/emp';
   static String addStudent = '/add-student';
