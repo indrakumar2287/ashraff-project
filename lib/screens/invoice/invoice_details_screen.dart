@@ -13,11 +13,23 @@ class InvoiceDetailsScreen extends StatefulWidget {
 }
 
 class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
+  String _customerName = '';
+  String _salesManName = '';
+
   @override
   void initState() {
-    final controller = Get.find<InvoiceController>();
-    print("Customer Name >> ${controller.selectedInvoice?.customerName}");
     super.initState();
+    final controller = Get.find<InvoiceController>();
+
+    if (controller.isEditMode != true) {
+      controller.selectedInvoice = InvoiceModel(
+        customerName: '',
+        salesManName: '',
+        invoiceNo: 000,
+      );
+    }
+    _customerName = controller.selectedInvoice?.customerName ?? '';
+    _salesManName = controller.selectedInvoice?.salesManName ?? '';
   }
 
   @override
@@ -44,10 +56,11 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
               dropdown.CustomDropdown<String>(
                 key: const ValueKey('user-dropdown'),
                 items: controller.customers,
-                initialItem: controller.selectedInvoice?.customerName,
+                initialItem: _customerName.isEmpty ? null : _customerName,
 
                 onChanged: (p0) {
-                  controller.selectedInvoice?.customerName = p0 ?? '';
+                  _customerName = p0 ?? '';
+                  controller.selectedInvoice?.customerName = _customerName;
                 },
                 hintText: 'Select one or more users',
                 labelText: 'Select Customer',
@@ -80,10 +93,11 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
               dropdown.CustomDropdown<String>(
                 key: const ValueKey('user-dropdown-salesman'),
                 items: controller.salesmen,
-                initialItem: controller.selectedInvoice?.salesManName,
+                initialItem: _salesManName.isEmpty ? null : _salesManName,
 
                 onChanged: (p0) {
-                  controller.selectedInvoice?.salesManName = p0 ?? '';
+                  _salesManName = p0 ?? '';
+                  controller.selectedInvoice?.salesManName = _salesManName;
                 },
                 hintText: 'Select one or more users',
                 labelText: 'Select Salesman',
@@ -113,54 +127,205 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
               ),
 
               // Items
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Items", style: TextStyle(fontSize: 15)),
+              if (controller.isEditMode == true)
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Items", style: TextStyle(fontSize: 15)),
 
-                  GestureDetector(
-                    onTap: () async {
-                      ItemMasterModel result = await Get.toNamed(
-                        RouteNames.itemlsit,
-                      );
-                      controller.selectedInvoice?.items = [];
-                      controller.selectedInvoice?.items?.add(
-                        InvoiceItemModel(
-                          id: result.id,
-                          name: result.name,
-                          price: result.price,
-                          quantity: result.quantity,
-                          imagePath: result.imagePath ?? [],
+                        GestureDetector(
+                          onTap: () async {
+                            final result = await Get.toNamed(
+                              RouteNames.itemlsit,
+                            );
+                            if (!mounted || result == null) return;
+
+                            final invoice = controller.selectedInvoice ??=
+                                InvoiceModel(
+                                  customerName: _customerName,
+                                  salesManName: _salesManName,
+                                  invoiceNo: controller.invoices.length + 1,
+                                );
+                            invoice.items.add(
+                              InvoiceItemModel(
+                                id: result.id,
+                                name: result.name,
+                                price: result.price,
+                                quantity: result.quantity,
+                                imagePath: result.imagePath,
+                              ),
+                            );
+                            controller.updateTotal();
+                            controller.update();
+                          },
+
+                          child: Icon(Icons.add),
                         ),
-                      );
-
-                      controller.update();
-
-                      print("controller.selectedInvoice? >> ${result?.name}");
-
-                      setState(() {});
-
-                      print(
-                        "Len > ${controller.selectedInvoice?.items?.length}",
-                      );
-                    },
-
-                    child: Icon(Icons.add),
-                  ),
-                ],
-              ).paddingSymmetric(vertical: 20),
+                      ],
+                    ).paddingSymmetric(vertical: 20),
+                
+                  
+                  ],
+                ),
               Expanded(
                 child: ListView.builder(
-                  itemCount: controller.selectedInvoice?.items?.length ?? 0,
+                  itemCount: controller.selectedInvoice?.items.length ?? 0,
                   itemBuilder: (context, index) {
-                    final item = controller.selectedInvoice?.items?[index];
+                    final item = controller.selectedInvoice?.items[index];
                     return ListTile(
-                      subtitle: Text(
-                        "Quantity : ${item?.quantity?.toString() ?? ''}",
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Price : ${item?.price.toString() ?? ''}"),
+                          Text("Quantity : ${item?.quantity.toString() ?? ''}"),
+                        ],
                       ),
                       title: Text(item?.name ?? ''),
+                      trailing: SizedBox(
+                        width: Get.width * 0.22,
+                        child: Row(
+                          children: [
+                            Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    if ((item?.quantity ?? 1) > 1) {
+                                      item?.quantity =
+                                          (item?.quantity ?? 1) - 1;
+
+                                      controller.updateTotal();
+                                      controller.update();
+                                    }
+                                  },
+                                  child: Icon(Icons.remove),
+                                ),
+
+                                Text(item?.quantity?.toString() ?? ''),
+
+                                GestureDetector(
+                                  onTap: () {
+                                    item?.quantity = (item?.quantity ?? 1) + 1;
+                                    controller.updateTotal();
+                                    controller.update();
+                                  },
+                                  child: Icon(Icons.add),
+                                ),
+                              ],
+                            ),
+                            SizedBox(width: 10),
+                            GestureDetector(
+                              onTap: () {
+                                controller.selectedInvoice?.items?.removeAt(
+                                  index,
+                                );
+                                controller.updateTotal();
+                                controller.update();
+                              },
+
+                              child: Icon(Icons.delete, color: Colors.red),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   },
+                ),
+              ),
+
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: Colors.black12.withAlpha(50),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.black12),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("TOTAL", style: TextStyle(fontSize: 15)),
+                        Obx(() {
+                          return Text(
+                            controller.totalItemprice.toString(),
+                            style: TextStyle(fontSize: 15),
+                          );
+                        }),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(
+                padding: const EdgeInsets.all(8.0),
+                width: Get.width,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    // controller.selectedInvoice = controller.selectedInvoice ?? InvoiceModel(
+                    //   customerName: '',
+                    //   salesManName: '',
+                    //   invoiceNo: 000
+                    // ) ;
+
+                    controller.invoices.add(
+                      InvoiceModel(
+                        customerName:
+                            controller.selectedInvoice?.customerName ?? '',
+                        salesManName:
+                            controller.selectedInvoice?.salesManName ?? '',
+                        invoiceNo: 003,
+                        createdAt: DateTime.now(),
+                      ),
+                    );
+
+                    controller.filteredInvoices.value = List.from(
+                      controller.invoices,
+                    );
+
+                    print(
+                      "controller.selectedInvoice > ${controller.selectedInvoice}",
+                    );
+
+                    setState(() {});
+
+                    print(
+                      "controller.invoices length >> ${controller.invoices?.length}",
+                    );
+
+                    // Get.back();
+                    // Navigation
+                    controller.isEditMode = true;
+
+                    controller.selectedInvoice =
+                        controller.invoices?.lastOrNull;
+
+                    final result = await Get.toNamed(RouteNames.itemlsit);
+                    if (!mounted || result == null) return;
+
+                    final invoice = controller.selectedInvoice ??= InvoiceModel(
+                      customerName: _customerName,
+                      salesManName: _salesManName,
+                      invoiceNo: controller.invoices.length + 1,
+                    );
+                    invoice.items.add(
+                      InvoiceItemModel(
+                        id: result.id,
+                        name: result.name,
+                        price: result.price,
+                        quantity: result.quantity,
+                        imagePath: result.imagePath,
+                      ),
+                    );
+
+                    controller.update();
+                    controller.updateTotal();
+
+                    print("Added");
+                  },
+                  child: Text(controller.isEditMode ? "Update" : "Create"),
                 ),
               ),
             ],

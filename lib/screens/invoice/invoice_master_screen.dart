@@ -28,6 +28,8 @@ class _InvoiceMasterScreenState extends State<InvoiceMasterScreen> {
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: () async {
+              controller.selectedInvoice = null;
+              controller.isEditMode = false; 
               final value = await Get.to(() => InvoiceDetailsScreen());
               print("Value > $value");
           }, child: Icon(Icons.add),),
@@ -70,13 +72,17 @@ class _InvoiceMasterScreenState extends State<InvoiceMasterScreen> {
                       final invoice = controller.filteredInvoices[index] ;
                       return GestureDetector(
                         onTap: (){
+                          controller.isEditMode = true; 
+
                           controller.selectedInvoice = InvoiceModel(
                             customerName: invoice.customerName, 
                           invoiceNo: invoice.invoiceNo, 
                           salesManName: invoice.salesManName, 
-                          createdAt: invoice.createdAt
+                            createdAt: invoice.createdAt,
+                            items: invoice.items, 
                           ) ; 
-                           Get.to(()=> InvoiceDetailsScreen()) ; 
+
+                          Get.to(() => InvoiceDetailsScreen()); 
                         },
                         child: Container(
                           decoration: BoxDecoration(

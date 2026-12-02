@@ -12,6 +12,8 @@ class InvoiceController extends GetxController {
     filteredInvoices.value = List.from(invoices);
   }
 
+  bool isEditMode = false; 
+
   Timer? _debounce;
 
   InvoiceModel? selectedInvoice ; 
@@ -57,6 +59,20 @@ class InvoiceController extends GetxController {
         filteredInvoices.value = List.from(invoices);
       }
     });
+  }
+
+  RxDouble totalItemprice = 0.00.obs;
+  void updateTotal() {
+    totalItemprice.value = 0;
+    for (int i = 0; i < (selectedInvoice?.items?.length ?? 0); i++) {
+      final price =
+          (double.tryParse(
+                ((selectedInvoice?.items[i].price ?? 0)).toString(),
+              ) ??
+              1) *
+          (selectedInvoice?.items[i].quantity ?? 1);
+      totalItemprice.value = totalItemprice.value + (price ?? 0);
+    }
   }
 
 

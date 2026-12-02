@@ -109,6 +109,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
                                         item?.quantity =
                                             (item?.quantity ?? 0) + 1;
                                         setState(() {});
+                                        
                                       },
                                       child: Icon(Icons.add),
                                     ),

@@ -1,19 +1,19 @@
 class InvoiceModel {
-   InvoiceModel({
+  InvoiceModel({
     required this.customerName,
     required this.invoiceNo,
-     this.createdAt , 
     required this.salesManName,
-    this.items,
-     this.totalPrice = 0,
-  });
+    List<InvoiceItemModel>? items,
+    this.createdAt,
+    this.totalPrice = 0,
+  }) : items = items ?? [];
 
-   int invoiceNo;
-   String customerName;
-   String salesManName;
-  List<InvoiceItemModel>? items = [];
-   double totalPrice;
-   DateTime? createdAt = DateTime.now() ; 
+  int invoiceNo;
+  String customerName;
+  String salesManName;
+  List<InvoiceItemModel> items;
+  double totalPrice;
+  DateTime? createdAt = DateTime.now();
 
   // InvoiceModel copyWith({int? quantity}) {
   //   return InvoiceModel(
@@ -30,14 +30,14 @@ class InvoiceItemModel {
     required this.name,
     required this.price,
     this.quantity = 0,
-    this.imagePath,
-  });
+    List<String>? imagePath,
+  }) : imagePath = imagePath ?? [];
 
   int id;
   String name;
   int price;
   int quantity;
-  List<String>? imagePath = [];
+  List<String> imagePath;
 }
 
 // =====
@@ -47,15 +47,15 @@ class ItemMasterModel {
     required this.id,
     required this.name,
     required this.price,
-    this.imagePath,
+    List<String>? imagePath,
     this.quantity = 1,
     this.isSelected = false,
-  });
+  }) : imagePath = imagePath ?? [];
 
   int id;
   String name;
   int price;
   bool isSelected;
   int quantity;
-  List<String>? imagePath = [];
+  List<String> imagePath;
 }
