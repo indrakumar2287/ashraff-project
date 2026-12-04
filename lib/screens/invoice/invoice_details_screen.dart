@@ -169,6 +169,11 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
                   
                   ],
                 ),
+
+
+
+
+
               Expanded(
                 child: ListView.builder(
                   itemCount: controller.selectedInvoice?.items.length ?? 0,
@@ -233,6 +238,34 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
                   },
                 ),
               ),
+
+
+             // Images Section 
+              if (controller.isEditMode == true)
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Gallery", style: TextStyle(fontSize: 15)),
+
+                        GestureDetector(
+                          onTap: () async {
+                            final result = await Get.toNamed(
+                              RouteNames.imagesPicker,
+                            );
+
+                            print("REsult of images > ${result}");
+                          },
+
+                          child: Icon(Icons.add),
+                        ),
+                      ],
+                    ).paddingSymmetric(vertical: 20),
+                  ],
+                ),
+
+
 
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10),

@@ -16,6 +16,7 @@ import 'package:shopping_app/screens/chat/view/new_chat_screen.dart';
 import 'package:shopping_app/screens/getx_widgets.dart';
 import 'package:shopping_app/screens/home_screen.dart';
 import 'package:shopping_app/screens/auth/view/login_screen.dart';
+import 'package:shopping_app/screens/image_picker/images_picker_screen.dart';
 import 'package:shopping_app/screens/images/view/image_widgets.dart';
 import 'package:shopping_app/screens/invoice/invoice_master_screen.dart';
 import 'package:shopping_app/screens/invoice/items_screen.dart';
@@ -27,6 +28,7 @@ import 'package:shopping_app/screens/student/view/firebase_realtime_lesson_scree
 import 'package:shopping_app/screens/table_widgets.dart';
 import 'package:shopping_app/screens/user_data_screen.dart';
 import 'package:shopping_app/screens/user_list_screen.dart';
+import 'package:shopping_app/services/initial_binding.dart';
 import 'package:shopping_app/services/local_db_sf.dart';
 import 'package:shopping_app/services/notification_service.dart';
 import 'package:shopping_app/utils/local_db.dart';
@@ -57,8 +59,13 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Flutter Demo',
       initialRoute: RouteNames.splash,
+      initialBinding: InitialBinding(),
       getPages: [
         GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
+        GetPage(
+          name: RouteNames.imagesPicker,
+          page: () => const ImagesPickerScreen(),
+        ),
         GetPage(
           name: RouteNames.invoice,
           page: () => const InvoiceMasterScreen(),
