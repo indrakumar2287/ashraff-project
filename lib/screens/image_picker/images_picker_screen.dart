@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:shopping_app/route_names.dart';
 import 'package:shopping_app/screens/image_picker/image_controller.dart';
+import 'package:shopping_app/utils/custom_toast.dart';
 
 class ImagesPickerScreen extends StatefulWidget {
   const ImagesPickerScreen({super.key});
@@ -132,7 +135,10 @@ class _ImagesPickerScreenState extends State<ImagesPickerScreen> {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(20),
                                   child: image.isNotEmpty
-                                      ? Image.file(File(image), fit: BoxFit.cover,)
+                                      ? Image.file(
+                                          File(image),
+                                          fit: BoxFit.cover,
+                                        )
                                       : Center(child: Icon(Icons.image)),
                                 ),
                               ),
@@ -144,10 +150,50 @@ class _ImagesPickerScreenState extends State<ImagesPickerScreen> {
                     return SizedBox();
                   }),
 
-                  ElevatedButton(onPressed: (){
-                    controller.generateImagesPdf() ; 
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          if (controller.selectedColumns.value == 0 ||
+                              controller.selectedRows.value == 0) {
+                            showSnackBar(
+                              text: "Please Add Rows and columns",
+                              isSuccess: false,
+                            );
+                          } else {
+                            controller.generateImagesPdf();
+                          }
+                        },
+                        child: Text("Generate Pdf"),
+                      ),
 
-                  }, child: Text("Generate Pdf"))
+                      ElevatedButton(
+                        onPressed: () {
+                          if (controller.selectedImagesPdfBytes != null &&
+                              (controller.selectedImagesPdfBytes
+                                      ?.toString()
+                                      ?.isNotEmpty ??
+                                  true)) {
+                            Get.toNamed(
+                              RouteNames.pdf,
+                              parameters: {
+                                'pdfBytes': base64Encode(
+                                  controller.selectedImagesPdfBytes,
+                                ),
+                              },
+                            );
+                          } else {
+                            showSnackBar(
+                              text: "Pdf Not generated",
+                              isSuccess: false,
+                            );
+                          }
+                        },
+                        child: Text("Show Pdf"),
+                      ),
+                    ],
+                  ),
                 ],
               ).paddingAll(10),
             );

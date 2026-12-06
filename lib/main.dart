@@ -34,6 +34,7 @@ import 'package:shopping_app/services/initial_binding.dart';
 import 'package:shopping_app/services/local_db_sf.dart';
 import 'package:shopping_app/services/notification_service.dart';
 import 'package:shopping_app/utils/local_db.dart';
+import 'package:shopping_app/utils/pdf_screen.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'screens/multi_selection_screen.dart';
@@ -66,6 +67,7 @@ class MyApp extends StatelessWidget {
       initialBinding: InitialBinding(),
       getPages: [
         GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
+        GetPage(name: RouteNames.pdf, page: () => const PdfScreen()),
         GetPage(
           name: RouteNames.imagesPicker,
           page: () => const ImagesPickerScreen(),
