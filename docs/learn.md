@@ -137,4 +137,11 @@ flutter_projects/ashraff-project/build/app/outputs/flutter-apk/
 
 // QR Code 
 // Google Map 
-// 
+
+// TODO : 
+// Depedency Injection 
+// Factory Constructor 
+// Stack Framework - MVVM 
+// Tab-bar 
+// Bottombar 
+// Bloc- state management 

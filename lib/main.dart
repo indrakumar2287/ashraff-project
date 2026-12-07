@@ -11,6 +11,7 @@ import 'package:shopping_app/screens/add_student.dart';
 import 'package:shopping_app/screens/auth/view/signup_screen.dart';
 import 'package:shopping_app/screens/book/view/book_details.dart';
 import 'package:shopping_app/screens/book/view/book_list_screen.dart';
+import 'package:shopping_app/screens/bottom_bar.dart';
 import 'package:shopping_app/screens/builders_widget.dart';
 import 'package:shopping_app/screens/chat/view/chat_screen.dart';
 import 'package:shopping_app/screens/chat/view/chat_list_screen.dart';
@@ -27,6 +28,7 @@ import 'package:shopping_app/screens/realtime_db/view/RealTimeDb.dart';
 import 'package:shopping_app/screens/splash_screen.dart';
 import 'package:shopping_app/screens/student/view/employee_list_screen.dart';
 import 'package:shopping_app/screens/student/view/firebase_realtime_lesson_screen.dart';
+import 'package:shopping_app/screens/tab_bar.dart';
 import 'package:shopping_app/screens/table_widgets.dart';
 import 'package:shopping_app/screens/user_data_screen.dart';
 import 'package:shopping_app/screens/user_list_screen.dart';
@@ -67,7 +69,15 @@ class MyApp extends StatelessWidget {
       initialBinding: InitialBinding(),
       getPages: [
         GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
+        GetPage(
+          name: RouteNames.bottomBar,
+          page: () => const CustomBottombarScreen(),
+        ),
         GetPage(name: RouteNames.pdf, page: () => const PdfScreen()),
+        GetPage(
+          name: RouteNames.tabBar,
+          page: () => const CustomTabBarScreen(),
+        ),
         GetPage(
           name: RouteNames.imagesPicker,
           page: () => const ImagesPickerScreen(),

@@ -151,6 +151,8 @@ class _QrScreenState extends State<QrScreen> {
                   dataName = itemModel.name ?? '';
                   dataPrice = itemModel.price?.toString() ?? '';
                 });
+
+                print(itemModel.toJson());
               },
             ),
           ),

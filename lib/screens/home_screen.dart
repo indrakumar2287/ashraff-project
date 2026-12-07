@@ -10,6 +10,24 @@ class HomeScreen extends StatefulWidget {
 
   static final List<_HomeModule> _modules = [
 
+
+    _HomeModule(
+      title: 'BottomBar',
+      description: 'BottomBar',
+      icon: Icons.border_bottom,
+      color: Colors.yellow.withAlpha(100),
+      route: RouteNames.bottomBar,
+    ),
+
+    _HomeModule(
+      title: 'TabBar',
+      description: 'TabBar',
+      icon: Icons.tab,
+      color: Colors.blue,
+      route: RouteNames.tabBar,
+    ),
+
+
     _HomeModule(
       title: 'Invoice',
       description: 'Invoice Master',

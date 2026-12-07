@@ -5,11 +5,11 @@ class ItemModel {
 
   ItemModel({this.id, this.name, this.price});
 
-  ItemModel.fromJson(Map<dynamic, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    price = json['price'];
-  }
+  // ItemModel.fromJson(Map<dynamic, dynamic> json) {
+  //   id = json['id'];
+  //   name = json['name'];
+  //   price = json['price'];
+  // }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -18,4 +18,15 @@ class ItemModel {
     data['price'] = this.price;
     return data;
   }
+
+  factory ItemModel.fromJson(Map<dynamic, dynamic> json) {
+    return ItemModel(id: json['id'], name: json['name'], price: json['price']);
+  }
 }
+
+// 
+
+
+// final item = ItemModel.fromJson({
+//   'id' : "12"
+// });
