@@ -13,6 +13,8 @@ class RouteNames {
   static String addStudent = '/add-student';
   static String multiSelection = '/multi-selection';
   static String search = '/search';
+  static String count = '/count';
+  static String count2 = '/count2';
   static String userData = '/user-data';
   static String userList = '/user-list';
 

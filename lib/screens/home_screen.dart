@@ -10,6 +10,22 @@ class HomeScreen extends StatefulWidget {
 
   static final List<_HomeModule> _modules = [
 
+    _HomeModule(
+      title: 'Count 2 Bloc',
+      description: 'Count 2 Bloc',
+      icon: Icons.countertops,
+      color: Colors.orange.withAlpha(100),
+      route: RouteNames.count2,
+    ),
+
+    _HomeModule(
+      title: 'Count Module',
+      description: 'Count Module',
+      icon: Icons.countertops,
+      color: Colors.blue.withAlpha(100),
+      route: RouteNames.count,
+    ),
+
 
     _HomeModule(
       title: 'BottomBar',
