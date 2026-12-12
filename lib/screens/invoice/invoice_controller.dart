@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shopping_app/models/item_model.dart';
 import 'package:shopping_app/screens/invoice/model/invoice_model.dart';
+import 'package:shopping_app/services/api/api_service.dart';
 
 class InvoiceController extends GetxController {
   @override
@@ -93,4 +94,15 @@ class InvoiceController extends GetxController {
     ItemMasterModel(id: 006, name: "Screen", price: 345),
     ItemMasterModel(id: 007, name: "Guard", price: 100),
   ]; 
+
+  // TODO  : To be removed
+
+  // final ApiService apiService;
+
+  // final ApiService apiService = ApiService();
+  // void gteData() {
+  //   apiService.fetchData();
+  // }
+
+
 }

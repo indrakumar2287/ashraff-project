@@ -11,6 +11,15 @@ class HomeScreen extends StatefulWidget {
   static final List<_HomeModule> _modules = [
 
     _HomeModule(
+      title: 'Chat 2',
+      description: 'Chat 2 ',
+      icon: Icons.chat_rounded,
+      color: Colors.green,
+      route: RouteNames.userListChat,
+    ),
+
+
+    _HomeModule(
       title: 'Count 2 Bloc',
       description: 'Count 2 Bloc',
       icon: Icons.countertops,
@@ -60,14 +69,7 @@ class HomeScreen extends StatefulWidget {
       route: RouteNames.table,
     ),
 
-    _HomeModule(
-      title: 'Chat 2',
-      description: 'Chat 2 ',
-      icon: Icons.chat_rounded,
-      color: Colors.green,
-      route: RouteNames.userListChat,
-    ),
-
+   
     _HomeModule(
       title: 'QR',
       description: 'QR ',

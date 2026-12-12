@@ -13,6 +13,16 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final ScrollController scrollController = ScrollController();
 
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    final controller = Get.find<ChatController>();
+    controller.readMessages();
+  }
+
   @override
   void dispose() {
     scrollController.dispose();

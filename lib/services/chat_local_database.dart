@@ -18,13 +18,14 @@ class ChatLocalDatabase {
     final path = join(await getDatabasesPath(), 'chat_messages.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             owner_uid TEXT NOT NULL,
             chat_id TEXT NOT NULL,
+            isRead INTEGER NOT NULL DEFAULT 0,
             remote_message_id TEXT NOT NULL,
             sender_id TEXT NOT NULL DEFAULT '',
             sender_name TEXT NOT NULL DEFAULT '',
@@ -53,8 +54,16 @@ class ChatLocalDatabase {
     final db = await _database;
     final batch = db.batch();
     for (final message in messages) {
+
+      final data = Map<String, Object?>.from(message);
+
+      final isRead = data.remove("isRead") ?? data["isRead"];
+
+      data["isRead"] = (isRead == true || isRead == 1) ? 1 : 0; 
+
+
       batch.insert('messages', {
-        ...message,
+        ...data,
         'owner_uid': ownerUid,
         'chat_id': chatId,
       }, conflictAlgorithm: ConflictAlgorithm.replace);

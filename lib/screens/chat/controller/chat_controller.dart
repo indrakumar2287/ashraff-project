@@ -119,6 +119,28 @@ class ChatController extends GetxController {
     update();
   }
 
+  Future<void> readMessages() async {
+    try {
+      final messages = await FirebaseFirestore.instance
+          .collection("User Chats")
+          .doc(selectedChatId.value)
+          .collection("Messages")
+          .where("senderId", isNotEqualTo: userId)
+          .where("isRead", isEqualTo: false)
+          .get();
+
+      for (final doc in messages.docs) {
+        await doc.reference.update({"isRead": true});
+      }
+
+      print("Messages Read Success!!");
+    } on Exception catch (e) {
+      print("Error Read $e");
+    }
+
+    // update();
+  }
+
   Future<void> _saveMessageSnapshot(
     String ownerUid,
     String chatId,
@@ -134,6 +156,7 @@ class ChatController extends GetxController {
             'chat_id': chatId,
             'remote_message_id': document.id,
             'sender_id': data['senderId']?.toString() ?? '',
+            'isRead': data['isRead'] ?? false,
             'sender_name': data['senderName']?.toString() ?? '',
             'message': data['message']?.toString() ?? '',
             'message_type': data['type']?.toString() ?? 'text',
@@ -160,6 +183,7 @@ class ChatController extends GetxController {
     final createdAtMs = row['created_at_ms'];
     return {
       'senderId': row['sender_id']?.toString() ?? '',
+      'isRead': row['isRead'] ?? false,
       'senderName': row['sender_name']?.toString() ?? '',
       'message': row['message']?.toString() ?? '',
       'type': row['message_type']?.toString() ?? 'text',
@@ -196,6 +220,7 @@ class ChatController extends GetxController {
             "message": msgController.text.toString(),
             "attachments": '',
             "type": "text",
+            "isRead": false,
           });
 
       try {
@@ -226,6 +251,7 @@ class ChatController extends GetxController {
             'createdAt': FieldValue.serverTimestamp(),
             'updateddAt': FieldValue.serverTimestamp(),
             "senderId": currentUser?.uid,
+            "isRead": false,
             "senderName": userName,
             "attachments": '',
             "image": media,

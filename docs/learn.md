@@ -139,9 +139,13 @@ flutter_projects/ashraff-project/build/app/outputs/flutter-apk/
 // Google Map 
 
 // TODO : 
-// Depedency Injection 
-// Factory Constructor 
+
+// Factory Constructor --- API 
 // Stacked Framework - MVVM 
 // Tab-bar 
 // Bottombar 
 // Bloc- state management 
+
+// Depedency Injection 
+// Chat - Pending
+// Invoice - Pending 

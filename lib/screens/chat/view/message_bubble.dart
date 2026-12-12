@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +21,10 @@ class MessageBubble extends StatelessWidget {
     final createdAt = createdAtValue is Timestamp
         ? DateFormat('h:mm a').format(createdAtValue.toDate())
         : '';
+
+
+    final isRead = (msg['isRead'] == true || msg['isRead'] == 1) ?? false;
+    print("isRead >> ${isRead}");
 
     return Column(
       crossAxisAlignment: isSender
@@ -48,7 +53,22 @@ class MessageBubble extends StatelessWidget {
             ),
             child: Text(message),
           ),
-        Text(createdAt),
+        Row(
+          mainAxisAlignment: isSender
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+
+          children: [
+            Text(createdAt),
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: isRead
+                  ? Icon(Icons.done_all, size: 20, color: Colors.blue)
+                  : Icon(Icons.done, size: 20),
+            ),
+          ],
+        ),
+
       ],
     ).paddingSymmetric(vertical: 10);
   }
