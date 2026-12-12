@@ -11,6 +11,16 @@ class HomeScreen extends StatefulWidget {
   static final List<_HomeModule> _modules = [
 
     _HomeModule(
+      title: 'Posts',
+      description: 'Posts ',
+      icon: Icons.document_scanner,
+      color: Colors.purple,
+      route: RouteNames.postSCreen,
+    ),
+
+
+
+    _HomeModule(
       title: 'Chat 2',
       description: 'Chat 2 ',
       icon: Icons.chat_rounded,
@@ -186,12 +196,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    getuserNamefromLocal();
-  }
-
-  Future<void> getuserNamefromLocal() async {
-    userName = await getUserName();
-    setState(() {});
+    loadCurrentUserIdentity()
+        .then((_) {
+          if (mounted) setState(() {});
+        })
+        .catchError((Object error, StackTrace stackTrace) {
+          debugPrint(
+            'Failed to load signed-in user identity: $error\n$stackTrace',
+          );
+        });
   }
 
   Future<void> _confirmLogout(BuildContext context) async {

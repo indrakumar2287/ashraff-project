@@ -28,6 +28,7 @@ import 'package:shopping_app/screens/image_picker/images_picker_screen.dart';
 import 'package:shopping_app/screens/images/view/image_widgets.dart';
 import 'package:shopping_app/screens/invoice/invoice_master_screen.dart';
 import 'package:shopping_app/screens/invoice/items_screen.dart';
+import 'package:shopping_app/screens/post/post_screen.dart';
 import 'package:shopping_app/screens/qr_screen.dart';
 import 'package:shopping_app/screens/realtime_db/view/RealTimeDb.dart';
 import 'package:shopping_app/screens/splash_screen.dart';
@@ -79,6 +80,10 @@ class MyApp extends StatelessWidget {
           getPages: [
             GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
             GetPage(name: RouteNames.count2, page: () => const Count2Screen()),
+            GetPage(
+              name: RouteNames.postSCreen,
+              page: () => const PostScreen(),
+            ),
             GetPage(
               name: RouteNames.bottomBar,
               page: () => const CustomBottombarScreen(),

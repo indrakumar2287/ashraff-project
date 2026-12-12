@@ -40,6 +40,7 @@ class ChatController extends GetxController {
   void createANdOpenNewChat(String name, String userId) async {
     isLoading.value = true;
     try {
+      await loadCurrentUserIdentity();
       final currentUser = FirebaseAuth.instance.currentUser;
       final data = await FirebaseFirestore.instance
           .collection("User Chats")
@@ -63,9 +64,21 @@ class ChatController extends GetxController {
     }
   }
 
-  Future<String> getOtherUserName(List userNames) async {
-    List list = userNames.where((item) => item != userName).toList();
-    return list.firstOrNull;
+  Future<String> getOtherUserName(List userNames, List userIds) async {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    if (currentUserId == null) return '';
+
+    final myIndex = userIds.indexWhere(
+      (memberId) => memberId.toString() == currentUserId,
+    );
+    if (myIndex < 0) return '';
+
+    for (var index = 0; index < userIds.length; index++) {
+      if (index != myIndex && index < userNames.length) {
+        return userNames[index]?.toString() ?? '';
+      }
+    }
+    return '';
   }
 
   Future<String> getOtherUserId(List userIds) async {
@@ -99,6 +112,7 @@ class ChatController extends GetxController {
     if (user == null) {
       throw StateError('A signed-in user is required to open a chat.');
     }
+    await loadCurrentUserIdentity();
 
     selectedChatId.value = chatId;
     selectedUserId.value = otherUserId;
@@ -121,11 +135,14 @@ class ChatController extends GetxController {
 
   Future<void> readMessages() async {
     try {
+      final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+      if (currentUserId == null || selectedChatId.value.isEmpty) return;
+
       final messages = await FirebaseFirestore.instance
           .collection("User Chats")
           .doc(selectedChatId.value)
           .collection("Messages")
-          .where("senderId", isNotEqualTo: userId)
+          .where("senderId", isNotEqualTo: currentUserId)
           .where("isRead", isEqualTo: false)
           .get();
 
@@ -133,9 +150,9 @@ class ChatController extends GetxController {
         await doc.reference.update({"isRead": true});
       }
 
-      print("Messages Read Success!!");
+      debugPrint("Messages Read Success!!");
     } on Exception catch (e) {
-      print("Error Read $e");
+      debugPrint("Error Read $e");
     }
 
     // update();

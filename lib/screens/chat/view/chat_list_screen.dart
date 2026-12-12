@@ -51,6 +51,7 @@ class _ChatUsersListScreenState extends State<ChatUsersListScreen> {
                                   return FutureBuilder(
                                     future: controller.getOtherUserName(
                                       memberNames,
+                                      memberIds,
                                     ),
                                     builder: (context, snapshot) {
                                       if (!snapshot.hasData) {

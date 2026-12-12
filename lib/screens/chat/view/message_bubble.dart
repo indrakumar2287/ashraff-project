@@ -60,12 +60,14 @@ class MessageBubble extends StatelessWidget {
 
           children: [
             Text(createdAt),
-            Padding(
+            isSender
+                ? Padding(
               padding: const EdgeInsets.only(left: 8),
               child: isRead
                   ? Icon(Icons.done_all, size: 20, color: Colors.blue)
                   : Icon(Icons.done, size: 20),
-            ),
+                  )
+                : SizedBox(),
           ],
         ),
 
