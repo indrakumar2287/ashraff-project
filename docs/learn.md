@@ -149,3 +149,11 @@ flutter_projects/ashraff-project/build/app/outputs/flutter-apk/
 // Depedency Injection 
 // Chat - Pending
 // Invoice - Pending 
+
+
+// Apis - api-doc
+// Get, post , put , patch , delete api
+// JWT token 
+// Multi-part api (post) - File upload 
+
+
