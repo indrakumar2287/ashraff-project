@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_utils/src/extensions/export.dart';
 import 'package:shopping_app/screens/media/media_controller.dart';
+import 'package:shopping_app/utils/custom_toast.dart';
 import 'package:shopping_app/utils/media_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MediaScreen extends StatefulWidget {
   const MediaScreen({super.key});
@@ -64,9 +66,24 @@ class _MediaScreenState extends State<MediaScreen> {
                   child: Center(
                     child: controller.isLoading.value
                         ? CircularProgressIndicator()
-                        : controller.fileUrl.value != '' ? Image.network(
-                          controller.fileUrl.value
-                        ) : SizedBox(),
+                        : controller.fileUrl.value.isNotEmpty
+                        ? TextButton.icon(
+                            onPressed: () async {
+                              final launched = await launchUrl(
+                                Uri.parse(controller.fileUrl.value),
+                                mode: LaunchMode.externalApplication,
+                              );
+                              if (!launched) {
+                                showSnackBar(
+                                  text: 'Could not open the Google Drive link.',
+                                  isSuccess: false,
+                                );
+                              }
+                            },
+                            icon: Icon(Icons.open_in_new),
+                            label: Text('Open in Google Drive'),
+                          )
+                        : SizedBox(),
                   ),
                 ),
               ),

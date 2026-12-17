@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
+import 'package:shopping_app/services/api/api_service.dart';
 import 'package:shopping_app/services/local_db_sf.dart';
 
 class JwtController extends GetxController {
@@ -8,24 +10,21 @@ class JwtController extends GetxController {
   Future<void> loginuser() async {
     try {
       isLoadingAdd.value = true;
-      final dio = Dio();
-      final response = await dio.post(
-        'https://dummyjson.com/auth/login',
+     
+      final response = await ApiService().post(
+        path: '/auth/login',
+        isShowSuccess: true,
         data: {
           "username": 'emilys',
           "password": 'emilyspass',
           "expiresInMins": 30,
         },
-        options: Options(
-          headers: {'Content-type': 'application/json'},
-        ),
+       
       );
         await LocalDb.setValue(LocalDbStrings.JWT_TOKEN, response.data["accessToken"]);
         await LocalDb.setValue(LocalDbStrings.REFRESH_TOKEN, response.data["refreshToken"]);
 
       print("Response Data > ${response.data}");
-    } on Exception catch (e) {
-      print("Error >> ${e.toString()}");
     } finally {
       isLoadingAdd.value = false;
     }
@@ -33,19 +32,13 @@ class JwtController extends GetxController {
 
     Future<void> myDetails() async {
     try {
+      print("Baseurl from env file >> ${dotenv.env['BASE_URL']}"); 
       isLoadingAdd.value = true;
 
-
-      final token = await LocalDb.getValue(LocalDbStrings.JWT_TOKEN)  ; 
-      final dio = Dio();
-      final response = await dio.get(
-        'https://dummyjson.com/auth/me',
-        options: Options(
-          headers: {
-            'Content-type': 'application/json',
-            'Authorization': 'Bearer $token', 
-            },
-        ),
+      final response = await ApiService().get(
+        path: '/auth/me',
+        isShowSuccess: true
+       
       );
 
       print("Response Data > ${response.data}");
