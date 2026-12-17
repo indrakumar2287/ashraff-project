@@ -45,4 +45,8 @@ class LocalDbStrings {
   static String USERNAME = "USERNAME";
   static String ISLOGIN = "ISLOGIN";
   static String FCMTOKEN = "FCMTOKEN";
+
+  // Tokens
+  static String JWT_TOKEN = "JWT_TOKEN";
+  static String REFRESH_TOKEN = "REFRESH_TOKEN";
 }

@@ -18,6 +18,21 @@ class HomeScreen extends StatefulWidget {
       route: RouteNames.postSCreen,
     ),
 
+    _HomeModule(
+      title: 'Jwt',
+      description: 'Jwt ',
+      icon: Icons.token,
+      color: Colors.orange,
+      route: RouteNames.jwt,
+    ),
+
+    _HomeModule(
+      title: 'Media',
+      description: 'Media ',
+      icon: Icons.media_bluetooth_off,
+      color: Colors.orange,
+      route: RouteNames.media,
+    ),
 
 
     _HomeModule(

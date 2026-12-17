@@ -10,6 +10,7 @@ import 'package:shopping_app/map_screen.dart';
 import 'package:shopping_app/route_names.dart';
 import 'package:shopping_app/screens/add_student.dart';
 import 'package:shopping_app/screens/auth/view/signup_screen.dart';
+import 'package:shopping_app/screens/auth_user/jwt_screen.dart';
 import 'package:shopping_app/screens/book/view/book_details.dart';
 import 'package:shopping_app/screens/book/view/book_list_screen.dart';
 import 'package:shopping_app/screens/bottom_bar.dart';
@@ -28,6 +29,7 @@ import 'package:shopping_app/screens/image_picker/images_picker_screen.dart';
 import 'package:shopping_app/screens/images/view/image_widgets.dart';
 import 'package:shopping_app/screens/invoice/invoice_master_screen.dart';
 import 'package:shopping_app/screens/invoice/items_screen.dart';
+import 'package:shopping_app/screens/media/media_screen.dart';
 import 'package:shopping_app/screens/post/post_details_screen.dart';
 import 'package:shopping_app/screens/post/post_screen.dart';
 import 'package:shopping_app/screens/qr_screen.dart';
@@ -80,6 +82,8 @@ class MyApp extends StatelessWidget {
           initialBinding: InitialBinding(),
           getPages: [
             GetPage(name: RouteNames.splash, page: () => const SplashScreen()),
+            GetPage(name: RouteNames.media, page: () => const MediaScreen()),
+            GetPage(name: RouteNames.jwt, page: () => const JwtScreen()),
             GetPage(
               name: RouteNames.postDetailsScreen,
               page: () => const PostDetailsScreen(),

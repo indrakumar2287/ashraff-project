@@ -52,6 +52,7 @@ class _PostScreenState extends State<PostScreen> {
                         child: Icon(Icons.add),
                       ).paddingSymmetric(horizontal: 10),
               ),
+
             ],
           ),
           body: Column(
