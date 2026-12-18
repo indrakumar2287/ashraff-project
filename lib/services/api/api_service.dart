@@ -169,11 +169,37 @@ class ApiService {
       return response.data['webViewLink'] as String? ??
           'https://drive.google.com/file/d/$fileId/view';
     } on DioException catch (e) {
+
+      if (e.response?.statusCode == 401) {
+        await refreshGoogleToken();
+      }
+
       final statusCode = e.response?.statusCode;
       final details = e.response?.data ?? e.message ?? 'Unknown error';
       throw Exception(
         'Google Drive API failed${statusCode == null ? '' : ' ($statusCode)'}: $details',
       );
     }
+  }
+
+  Future<void> refreshGoogleToken() async {
+    final response = await dio.post(
+      'https://oauth2.googleapis.com/token',
+      data: {
+        "client_id": dotenv.env['CLIENT_ID'],
+        "client_secret": dotenv.env['CLIENT_SECRET'],
+        "refresh_token": dotenv.env['GOOGLE_DRIVE_REFRESH_TOKEN'],
+        "grant_type": "refresh_token",
+      },
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+
+    // await LocalDb.setValue(
+    //   LocalDbStrings.JWT_TOKEN,
+    //   response.data["accessToken"],
+    // );
+
+    print("Response > ${response.data}");
+    print("Response Access token > ${response.data["access_token"]}");
   }
 }

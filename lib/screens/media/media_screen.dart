@@ -1,8 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:get/get_utils/src/extensions/export.dart';
 import 'package:shopping_app/screens/media/media_controller.dart';
+import 'package:shopping_app/utils/custom_launcher.dart';
 import 'package:shopping_app/utils/custom_toast.dart';
 import 'package:shopping_app/utils/media_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -87,10 +89,60 @@ class _MediaScreenState extends State<MediaScreen> {
                   ),
                 ),
               ),
+
+              Wrap(
+                children: [
+                  titleContainer(
+                    title: "Whatsapp",
+                    onTap: () async {
+                      await launcCustomhUrl(
+                        "https://wa.me/918765768756?text=Hello",
+                      );
+                    },
+                  ),
+                  titleContainer(
+                    title: "SMS",
+                    onTap: () async {
+                      await launcCustomhUrl("sms:+919987986767?body=Hello Man");
+                    },
+                  ),
+                  titleContainer(
+                    title: "EMAIL",
+                    onTap: () async {
+                      launcCustomhUrl(
+                        "mailto:indra@yopmail.com?subject=News&body=New%20plugin",
+                      );
+                    },
+                  ),
+                  titleContainer(
+                    title: "Website",
+                    onTap: () async {
+                      launcCustomhUrl("https://pub.dev/packages/url_launcher");
+                    },
+                  ),
+                ],
+              ),
+              SizedBox(height: 100),
             ],
           ).paddingAll(20),
         );
       },
+    );
+  }
+
+  Widget titleContainer({required String title, VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap ?? () {},
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        margin: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.blue.withAlpha(100),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.blue),
+        ),
+        child: Text(title),
+      ),
     );
   }
 }

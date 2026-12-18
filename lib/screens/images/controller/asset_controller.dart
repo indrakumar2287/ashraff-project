@@ -129,6 +129,8 @@ class AssetController extends GetxController {
   }
 
   String customUrl = 'https://pub.dev/packages/url_launcher' ;
+
+  
   // Future<void> launchUrl(String url ) async {
   //  final uri =  Uri.parse(customUrl) ;
   //   // if ( await launchUrl(uri)) {
