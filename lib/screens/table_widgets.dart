@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/route_manager.dart';
 import 'package:get/state_manager.dart';
 import 'package:get/utils.dart';
+import 'package:utility_pkg/utility_pkg.dart';
+
 
 class TableWidgets extends StatefulWidget {
   const TableWidgets({super.key});
@@ -130,6 +132,11 @@ class _TableWidgetsState extends State<TableWidgets> {
               ),
             ],
           ),
+         
+
+          SizedBox(height: 20),
+          myWidget()
+      
         ],
       ).paddingAll(10),
     );
@@ -182,4 +189,11 @@ class _TableWidgetsState extends State<TableWidgets> {
       // nameController.dispose() ;
     });
   }
+
+  Widget myWidget() {
+    return UtilityPkg.colorContainerPkg("My Project");
+    // return Container();
+    // return UtilityPkg.colorContainerPkg("My Project");
+  }
+
 }

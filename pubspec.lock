@@ -752,6 +752,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_ui:
+    dependency: transitive
+    description:
+      name: material_ui
+      sha256: "47b4acbb50683230000996cedd2a5ea511c2106c818db8ee28155ba0f0e26063"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.1"
   meta:
     dependency: transitive
     description:
@@ -1245,6 +1253,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.6"
+  utility_pkg:
+    dependency: "direct main"
+    description:
+      path: "/Users/indra/Documents/flutter_projects/ashraff/utility_pkg"
+      relative: false
+    source: path
+    version: "0.0.1"
   uuid:
     dependency: transitive
     description:

@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:shopping_app/services/api/api_service.dart';
 import 'package:shopping_app/services/local_db_sf.dart';
+import 'package:utility_pkg/utility_pkg.dart';
 
 class JwtController extends GetxController {
   RxBool isLoadingAdd = false.obs;
@@ -35,11 +36,15 @@ class JwtController extends GetxController {
       print("Baseurl from env file >> ${dotenv.env['BASE_URL']}"); 
       isLoadingAdd.value = true;
 
-      final response = await ApiService().get(
-        path: '/auth/me',
-        isShowSuccess: true
-       
-      );
+      // final response = await ApiService().get(
+      //   path: '/auth/me',
+      //   isShowSuccess: true
+
+      // );
+
+
+     // Package APi 
+      final response = await UtilityPkg.getApi('/auth/me', ''); 
 
       print("Response Data > ${response.data}");
     } on Exception catch (e) {

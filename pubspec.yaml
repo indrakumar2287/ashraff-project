@@ -67,6 +67,16 @@ dependencies:
   flutter_bloc: ^9.1.1
   dio: ^5.9.0
   flutter_dotenv: ^6.0.0
+  utility_pkg:
+    path: /Users/indra/Documents/flutter_projects/ashraff/utility_pkg
+  
+  # bloc:
+  #  git: 
+  #   url: https://github.com/felangel/bloc.git
+
+
+
+
 
 
 
