@@ -11,6 +11,15 @@ class HomeScreen extends StatefulWidget {
   static final List<_HomeModule> _modules = [
 
     _HomeModule(
+      title: 'Nb Utils',
+      description: 'Nb Utils',
+      icon: Icons.u_turn_right,
+      color: Colors.red,
+      route: RouteNames.nbUtils,
+    ),
+
+
+    _HomeModule(
       title: 'Posts',
       description: 'Posts ',
       icon: Icons.document_scanner,

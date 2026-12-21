@@ -19,6 +19,7 @@ class RouteNames {
   static String count = '/count';
   static String count2 = '/count2';
   static String postSCreen = '/post';
+  static String nbUtils = '/nbUtils';
   static String userData = '/user-data';
   static String userList = '/user-list';
 
