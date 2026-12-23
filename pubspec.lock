@@ -488,6 +488,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.1.0"
+  font_awesome_flutter:
+    dependency: "direct main"
+    description:
+      name: font_awesome_flutter
+      sha256: "09dcde8ab90ffae1a7d65ff2ef96fc62a17ad9d0ce7c127b317ded676b0d5935"
+      url: "https://pub.dev"
+    source: hosted
+    version: "11.0.0"
   get:
     dependency: "direct main"
     description:
@@ -1304,7 +1312,7 @@ packages:
   utility_pkg:
     dependency: "direct main"
     description:
-      path: "/Users/indra/Documents/flutter_projects/ashraff/utility_pkg"
+      path: "/Users/indra/Documents/Ik_Projects/flutter_projects/ashraff/utility_pkg"
       relative: false
     source: path
     version: "0.0.1"

@@ -1,11 +1,16 @@
-import 'dart:io';
+// import 'package:device_info_plus/device_info_plus.dart' as di;
+// import 'package:device_info_plus/device_info_plus.dart' show DeviceInfoPlugin;
+
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide GetNumUtils;
+
+import 'package:shopping_app/utils/app_exports.dart';
 import 'package:nb_utils/nb_utils.dart';
 
+
+import 'package:flutter/material.dart';
+import 'dart:async';
 
 class CutomNbUtils extends StatefulWidget {
   const CutomNbUtils({super.key});
@@ -16,6 +21,7 @@ class CutomNbUtils extends StatefulWidget {
 
 class _CutomNbUtilsState extends State<CutomNbUtils> {
   FocusNode _focusNode = FocusNode();
+  // Timer? _timer; 
 
   bool isShowButton = false;
 
@@ -31,26 +37,76 @@ class _CutomNbUtilsState extends State<CutomNbUtils> {
     //  // Get Callback after your build widget is rendered
     // });
 
+    // _timer = Timer.periodic(Duration(seconds: 2), (_) {
+    //   print("Timer Called");
+    //   updateLoading();
+    // }); 
+
     super.initState();
+  }
+
+  bool mIsLoading = false;
+
+  void updateLoading() {
+    setState(() {
+      mIsLoading = !mIsLoading;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      endDrawer: Drawer(
+        child: SettingSection(
+          headerPadding: EdgeInsets.only(top: 50),
+          title: Text('Account Management', style: boldTextStyle(size: 24)),
+          subTitle: Text(
+            'Control your account',
+            style: primaryTextStyle(),
+          ), // Optional
+          items: [
+            SettingItemWidget(
+              title: 'Hibernate account',
+              subTitle: 'Temporary deactivate your account',
+              decoration: BoxDecoration(borderRadius: radius()),
+              trailing: Icon(
+                Icons.keyboard_arrow_right_rounded,
+                color: context.dividerColor,
+              ),
+              onTap: () {
+                //
+              },
+            ),
+            SettingItemWidget(
+              title: 'Close account',
+              subTitle:
+                  'Learn about your options, and close your account if you wish',
+              decoration: BoxDecoration(borderRadius: radius()),
+              trailing: Icon(
+                Icons.keyboard_arrow_right_rounded,
+                color: context.dividerColor,
+              ),
+              onTap: () {
+                //
+              },
+            ),
+          ],
+        ),
+      ),
       appBar: AppBar(
-        actions: [
-          // if (Platform.isIOS)
-          //   Icon(CupertinoIcons.refresh)
-          // else
-          //   Icon(Icons.refresh),
+        // actions: [
+        //   // if (Platform.isIOS)
+        //   //   Icon(CupertinoIcons.refresh)
+        //   // else
+        //   //   Icon(Icons.refresh),
 
 
-          GestureDetector(
-            onTap: (){
-              RestartAppWidget.init(context);
-            },
-            child: Icon(Icons.refresh)),
-        ],
+        //   GestureDetector(
+        //     onTap: (){
+        //       RestartAppWidget.init(context);
+        //     },
+        //     child: Icon(Icons.refresh)),
+        // ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -64,14 +120,57 @@ class _CutomNbUtilsState extends State<CutomNbUtils> {
                 color: redColor, 
                 fontSize: 30
               ),),
-            ), 
+            ).paddingAll(3), 
             SizedBox(height: 20),
 
             TextField(focusNode: _focusNode),
 
-            SizedBox(height: 20),
+            // SizedBox(height: 20),
+            Container(
+              height: 100,
+              width: 100,
+              decoration: BoxDecoration(
+                borderRadius: radiusOnly(bottomLeft: 20, bottomRight: 20),
+                color: Colors.red,
+              ),
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: Icon(Icons.abc_rounded, size: 10),
+              ),
+            ),
 
-            TextField(),
+            /// Timer widget
+            // TimerWidget(
+            //   function: () {
+            //     // Do something
+            //     print("Timer Called");
+            //     updateLoading();
+            //   },
+            //   child: Text('Your Widget'),
+            //   duration: Duration(seconds: 2),
+            // ),
+
+            // GoogleLogoWidget(size: 50),
+            // GestureDetector(
+            //   onTap: () {
+            //     updateLoading(!mIsLoading);
+            //   },
+            //   child: Text("Loading Update"),
+            // ),
+            Loader().visible(mIsLoading),
+            // mIsLoading == true ? CircularProgressIndicator(): SizedBox(),
+            Icon(Icons.abc),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                FaIcon(FontAwesomeIcons.whatsapp, color: Colors.green),
+                FaIcon(FontAwesomeIcons.faceAngry),
+                FaIcon(FontAwesomeIcons.x),
+                FaIcon(FontAwesomeIcons.youtube),
+              ],
+            ),
+
+            // TextField(),
 
             SizedBox(height: 20),
             ElevatedButton(
@@ -163,6 +262,31 @@ class _CutomNbUtilsState extends State<CutomNbUtils> {
                 }
               },
               child: Text('Device Info Plus > Pkg'),
+            ),
+
+            // AppButton(text: "Tap Me"),
+            // PlaceHolderWidget(height: 100),
+            /// Use GradientBorder while your network image is loading
+            GradientBorder(
+              gradient: LinearGradient(
+                colors: [Colors.orange, Colors.yellow, Colors.pink],
+              ),
+              strokeWidth: 4.0,
+              child: Container(
+                height: 100,
+                width: 100,
+                child: Checkbox(value: true, onChanged: (_) {}),
+              ),
+            ),
+
+            /// Use RoundedCheckBox widget to get nicely rounded check box
+            /// It has many optional parameters to get personalized check box widget
+            RoundedCheckBox(
+              isChecked: true,
+              text: 'Remember me',
+              onTap: (val) {
+                //
+              },
             ),
           ],
         ).paddingAll(20),

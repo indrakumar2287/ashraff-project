@@ -69,8 +69,9 @@ dependencies:
   flutter_dotenv: ^6.0.0
   nb_utils: 
   device_info_plus: 
+  font_awesome_flutter: 
   utility_pkg:
-    path: /Users/indra/Documents/flutter_projects/ashraff/utility_pkg
+    path: /Users/indra/Documents/Ik_Projects/flutter_projects/ashraff/utility_pkg
   
   # bloc:
   #  git: 
