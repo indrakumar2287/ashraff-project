@@ -13,6 +13,7 @@ class RouteNames {
   static String itemlsit = '/itemlsit';
   static String table = '/table';
   static String employeeScreen = '/emp';
+  static String chartNgraph = '/chartNgraph';
   static String addStudent = '/add-student';
   static String multiSelection = '/multi-selection';
   static String search = '/search';

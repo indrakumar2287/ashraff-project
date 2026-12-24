@@ -10,6 +10,16 @@ class HomeScreen extends StatefulWidget {
 
   static final List<_HomeModule> _modules = [
 
+
+    _HomeModule(
+      title: 'Chats and Graphs',
+      description: 'Chats and Graphs',
+      icon: Icons.chair_alt_rounded,
+      color: Colors.purple,
+      route: RouteNames.chartNgraph,
+    ),
+
+
     _HomeModule(
       title: 'Nb Utils',
       description: 'Nb Utils',

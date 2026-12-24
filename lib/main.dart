@@ -17,6 +17,7 @@ import 'package:shopping_app/screens/book/view/book_details.dart';
 import 'package:shopping_app/screens/book/view/book_list_screen.dart';
 import 'package:shopping_app/screens/bottom_bar.dart';
 import 'package:shopping_app/screens/builders_widget.dart';
+import 'package:shopping_app/screens/chart/chartgraph_screen.dart';
 import 'package:shopping_app/screens/chat/view/chat_screen.dart';
 import 'package:shopping_app/screens/chat/view/chat_list_screen.dart';
 import 'package:shopping_app/screens/chat/view/new_chat_screen.dart';
@@ -90,6 +91,10 @@ class MyApp extends StatelessWidget {
               GetPage(
                 name: RouteNames.splash,
                 page: () => const SplashScreen(),
+              ),
+              GetPage(
+                name: RouteNames.chartNgraph,
+                page: () => const ChartAndGraphScreen(),
               ),
               GetPage(
                 name: RouteNames.nbUtils,

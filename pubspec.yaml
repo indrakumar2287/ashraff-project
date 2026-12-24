@@ -70,6 +70,7 @@ dependencies:
   nb_utils: 
   device_info_plus: 
   font_awesome_flutter: 
+  fl_chart: ^1.1.0
   utility_pkg:
     path: /Users/indra/Documents/Ik_Projects/flutter_projects/ashraff/utility_pkg
   
