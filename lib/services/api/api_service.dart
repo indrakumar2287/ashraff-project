@@ -60,10 +60,11 @@ class ApiService {
         queryParameters: queryParameters,
         data: data,
         options: Options(
-          headers: {
-            'Content-type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
+          // headers: {
+          //   'Content-type': 'application/json',
+          //   'Authorization': 'Bearer $token',
+          // },
+          contentType: Headers.formUrlEncodedContentType
         ),
       );
 

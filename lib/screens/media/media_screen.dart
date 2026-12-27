@@ -95,9 +95,10 @@ class _MediaScreenState extends State<MediaScreen> {
                   titleContainer(
                     title: "Whatsapp",
                     onTap: () async {
-                      await launcCustomhUrl(
-                        "https://wa.me/918765768756?text=Hello",
-                      );
+                      // await launcCustomhUrl(
+                      //   "https://wa.me/918765768756?text=Hello",
+                      // );
+                      await controller.sendWhatsappMsg();
                     },
                   ),
                   titleContainer(

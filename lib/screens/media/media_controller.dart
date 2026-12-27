@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:shopping_app/services/api/api_service.dart';
 import 'package:shopping_app/utils/custom_toast.dart';
@@ -26,6 +29,42 @@ class MediaController extends GetxController {
       showSnackBar(text: e.toString(), isSuccess: false);
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> sendWhatsappMsg() async {
+    try {
+      final accountSid = dotenv.env['TWILIO_ACCOUNT_SID'];
+      final authToken = dotenv.env['TWILIO_AUTH_TOKEN'];
+      if (accountSid == null ||
+          accountSid.isEmpty ||
+          authToken == null ||
+          authToken.isEmpty) {
+        throw StateError(
+          'Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in .env.',
+        );
+      }
+
+      final dio = Dio();
+      await dio.post(
+        'https://api.twilio.com/2010-04-01/Accounts/$accountSid/Messages.json',
+        data: {
+          'To': 'whatsapp:+916376871570',
+          'From': 'whatsapp:+17372508034',
+          'ContentSid': 'HXfe5ab5f00277942d4d4200328b4d403c',
+        },
+        options: Options(
+          contentType: Headers.formUrlEncodedContentType,
+          headers: {
+            'Authorization':
+                'Basic ${base64Encode(utf8.encode('$accountSid:$authToken'))}',
+          },
+        ),
+      );
+
+      print("MEssage Sent SUccessfully!!");
+    } catch (e) {
+      print("WTSP API ERROR >> $e");
     }
   }
 }
