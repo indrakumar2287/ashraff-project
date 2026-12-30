@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:shopping_app/route_names.dart';
 
@@ -164,7 +166,7 @@ class _FaceDetectionScreenState extends State<FaceDetectionScreen> {
             ),
             const SizedBox(height: 8),
             for (var index = 0; index < _faces.length; index++)
-              _FaceDetailsCard(index: index, face: _faces[index]),
+              _FaceDetailsCard(face: _faces[index], imagePath: _imagePath!),
           ],
           const SizedBox(height: 16),
           Card(
@@ -196,10 +198,10 @@ class _FaceDetectionScreenState extends State<FaceDetectionScreen> {
 }
 
 class _FaceDetailsCard extends StatelessWidget {
-  const _FaceDetailsCard({required this.index, required this.face});
+  const _FaceDetailsCard({required this.face, required this.imagePath});
 
-  final int index;
   final Face face;
+  final String imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +210,7 @@ class _FaceDetailsCard extends StatelessWidget {
 
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Text('${index + 1}')),
+        leading: _FaceThumbnail(imagePath: imagePath, face: face),
         title: Text(
           'Box: x ${bounds.left.toInt()}, y ${bounds.top.toInt()}, '
           '${bounds.width.toInt()} × ${bounds.height.toInt()}',
@@ -219,6 +221,75 @@ class _FaceDetailsCard extends StatelessWidget {
               : 'Smile estimate: ${(smileProbability * 100).round()}%',
         ),
       ),
+    );
+  }
+}
+
+class _FaceThumbnail extends StatefulWidget {
+  const _FaceThumbnail({required this.imagePath, required this.face});
+
+  final String imagePath;
+  final Face face;
+
+  @override
+  State<_FaceThumbnail> createState() => _FaceThumbnailState();
+}
+
+class _FaceThumbnailState extends State<_FaceThumbnail> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadThumbnail());
+  }
+
+  @override
+  void didUpdateWidget(covariant _FaceThumbnail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imagePath != widget.imagePath ||
+        oldWidget.face.boundingBox != widget.face.boundingBox) {
+      _bytes = null;
+      unawaited(_loadThumbnail());
+    }
+  }
+
+  Future<void> _loadThumbnail() async {
+    try {
+      final sourceBytes = await File(widget.imagePath).readAsBytes();
+      final decoded = img.decodeImage(sourceBytes);
+      if (decoded == null) return;
+      final oriented = img.bakeOrientation(decoded);
+      final bounds = widget.face.boundingBox;
+      final left = bounds.left.floor().clamp(0, oriented.width - 1).toInt();
+      final top = bounds.top.floor().clamp(0, oriented.height - 1).toInt();
+      final right = bounds.right.ceil().clamp(left + 1, oriented.width).toInt();
+      final bottom = bounds.bottom
+          .ceil()
+          .clamp(top + 1, oriented.height)
+          .toInt();
+      final crop = img.copyCrop(
+        oriented,
+        x: left,
+        y: top,
+        width: right - left,
+        height: bottom - top,
+      );
+      if (!mounted) return;
+      setState(() {
+        _bytes = Uint8List.fromList(img.encodeJpg(crop, quality: 82));
+      });
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Could not create face thumbnail: $error\n$stackTrace');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    return CircleAvatar(
+      backgroundImage: bytes == null ? null : MemoryImage(bytes),
+      child: bytes == null ? const Icon(Icons.person_outline) : null,
     );
   }
 }

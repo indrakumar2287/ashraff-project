@@ -29,6 +29,7 @@ In the `dependencies` section of `pubspec.yaml`, add:
 ```yaml
 camera: ^0.12.0+2
 google_mlkit_face_detection: ^0.13.1
+image: ^4.10.0
 ```
 
 Resolve and lock the package:
@@ -138,18 +139,22 @@ The face list is shown after successful processing:
 
 ```dart
 for (var index = 0; index < _faces.length; index++)
-  _FaceDetailsCard(index: index, face: _faces[index]),
+  _FaceDetailsCard(face: _faces[index], imagePath: _imagePath!),
 ```
 
 ### `_FaceDetailsCard`
 
 This widget displays one result. `Face.boundingBox` contains the rectangle in
 source-image coordinates. `smilingProbability` is nullable, so the UI must
-show an unavailable state if ML Kit has no estimate.
+show an unavailable state if ML Kit has no estimate. Its `_FaceThumbnail`
+loads the selected photo, applies EXIF orientation, and crops the face bounds;
+it falls back to a person icon if the crop cannot be decoded.
 
 ```dart
 final bounds = face.boundingBox;
 final smileProbability = face.smilingProbability;
+
+leading: _FaceThumbnail(imagePath: imagePath, face: face),
 
 Text(
   'Box: x ${bounds.left.toInt()}, y ${bounds.top.toInt()}, '
@@ -160,6 +165,20 @@ Text(
   smileProbability == null
       ? 'Smile estimate: unavailable'
       : 'Smile estimate: ${(smileProbability * 100).round()}%',
+);
+```
+
+The thumbnail crop uses the same detector coordinates as the large-image
+overlay:
+
+```dart
+final oriented = img.bakeOrientation(decoded);
+final crop = img.copyCrop(
+  oriented,
+  x: left,
+  y: top,
+  width: right - left,
+  height: bottom - top,
 );
 ```
 

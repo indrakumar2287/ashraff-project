@@ -18,6 +18,7 @@ import 'package:shopping_app/screens/count2/view/count2_screen.dart';
 import 'package:shopping_app/screens/cutom_nb_utils.dart';
 import 'package:shopping_app/screens/face_detection/face_detection_screen.dart';
 import 'package:shopping_app/screens/face_detection/live_face_detection_screen.dart';
+import 'package:shopping_app/screens/face_recognition/face_recognition_screen.dart';
 import 'package:shopping_app/screens/getx_widgets.dart';
 import 'package:shopping_app/screens/home_screen.dart';
 import 'package:shopping_app/screens/image_picker/images_picker_screen.dart';
@@ -56,6 +57,10 @@ class AppPages {
     GetPage(
       name: RouteNames.liveFaceDetection,
       page: () => const LiveFaceDetectionScreen(),
+    ),
+    GetPage(
+      name: RouteNames.faceRecognition,
+      page: () => const FaceRecognitionScreen(),
     ),
     GetPage(name: RouteNames.jwt, page: () => const JwtScreen()),
     GetPage(

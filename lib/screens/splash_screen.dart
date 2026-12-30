@@ -14,14 +14,16 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
-    Future.delayed(Duration(seconds: 3), () async {
+    Future.delayed(Duration(seconds: 1), () async {
       final bool status =
           await LocalDb.getBool(LocalDbStrings.ISLOGIN) ?? false;
 
       if (status) {
         Get.offAllNamed(RouteNames.home);
       } else {
-        Get.offAllNamed(RouteNames.loginScreen);
+        // Get.offAllNamed(RouteNames.loginScreen);
+        // FOr testing
+        Get.offAllNamed(RouteNames.home);
       }
     });
     super.initState();

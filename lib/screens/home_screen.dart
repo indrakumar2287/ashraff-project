@@ -18,6 +18,14 @@ class HomeScreen extends StatefulWidget {
       route: RouteNames.faceDetection,
     ),
 
+    _HomeModule(
+      title: 'Face Recognition',
+      description: 'Register a face and find a match',
+      icon: Icons.face,
+      color: Colors.indigo,
+      route: RouteNames.faceRecognition,
+    ),
+
 
     _HomeModule(
       title: 'Chats and Graphs',
