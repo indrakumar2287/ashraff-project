@@ -2,6 +2,8 @@ class RouteNames {
   static String splash = '/';
   static String home = '/home';
   static String media = '/media';
+  static String faceDetection = '/face-detection';
+  static String liveFaceDetection = '/face-detection/live';
   static String jwt = '/jwt';
   static String postDetailsScreen = '/postDetailsScreen';
   static String bottomBar = '/bottom-bar';

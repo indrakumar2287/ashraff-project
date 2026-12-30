@@ -10,6 +10,14 @@ class HomeScreen extends StatefulWidget {
 
   static final List<_HomeModule> _modules = [
 
+    _HomeModule(
+      title: 'Face Detection',
+      description: 'Find faces in a photo',
+      icon: Icons.face_retouching_natural,
+      color: Colors.teal,
+      route: RouteNames.faceDetection,
+    ),
+
 
     _HomeModule(
       title: 'Chats and Graphs',
@@ -52,6 +60,7 @@ class HomeScreen extends StatefulWidget {
       color: Colors.orange,
       route: RouteNames.media,
     ),
+
 
 
     _HomeModule(
@@ -113,7 +122,6 @@ class HomeScreen extends StatefulWidget {
       route: RouteNames.table,
     ),
 
-   
     _HomeModule(
       title: 'QR',
       description: 'QR ',
