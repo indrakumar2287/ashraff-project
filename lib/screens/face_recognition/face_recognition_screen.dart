@@ -6,10 +6,14 @@ import 'package:camera/camera.dart';
 import 'package:face_verification/face_verification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import 'face_recognition_controller.dart';
 
 class FaceRecognitionScreen extends StatefulWidget {
   const FaceRecognitionScreen({super.key});
@@ -18,8 +22,57 @@ class FaceRecognitionScreen extends StatefulWidget {
   State<FaceRecognitionScreen> createState() => _FaceRecognitionScreenState();
 }
 
+class _LiveRegistrationDialog extends StatefulWidget {
+  const _LiveRegistrationDialog();
+
+  @override
+  State<_LiveRegistrationDialog> createState() =>
+      _LiveRegistrationDialogState();
+}
+
+class _LiveRegistrationDialogState extends State<_LiveRegistrationDialog> {
+  final TextEditingController _nameController = TextEditingController();
+
+  void _submit() {
+    final name = _nameController.text.trim();
+    if (name.isNotEmpty) Navigator.of(context).pop(name);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Register this face'),
+      content: TextField(
+        controller: _nameController,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(
+          labelText: 'Name',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Register')),
+      ],
+    );
+  }
+}
+
 class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
     with WidgetsBindingObserver {
+  final FaceRecognitionController _controller =
+      Get.find<FaceRecognitionController>();
   final ImagePicker _imagePicker = ImagePicker();
   final TextEditingController _nameController = TextEditingController();
   final FaceVerification _faceVerification = FaceVerification.instance;
@@ -28,9 +81,8 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
   final Map<String, String> _registeredPhotoPaths = {};
   CameraController? _cameraController;
   Uint8List? _liveAnnotatedImageBytes;
-  String? _recognizedImagePath;
-  List<String> _recognizedNames = [];
   List<String> _liveMatchedNames = [];
+  List<String> _liveMatchedIds = [];
   int _liveFaceCount = 0;
   bool _isProcessingLiveFrame = false;
   bool _isInitializing = true;
@@ -41,6 +93,8 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
   bool _isInForeground = true;
   bool _isDisposed = false;
   bool _statusIsError = false;
+  bool _registrationPromptOpen = false;
+  bool _handledUnregisteredDetection = false;
   String? _statusMessage;
   String? _cameraError;
 
@@ -54,6 +108,7 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
   Future<void> _initializeRecognition() async {
     try {
       await _faceVerification.init(numThreads: 2);
+      await _controller.loadAttendance();
       _isReady = true;
       await _refreshRegisteredFaces();
       _statusMessage = null;
@@ -226,66 +281,11 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
     }
   }
 
-  Future<void> _pickAndRecognize(ImageSource source) async {
-    if (_registeredFaces.isEmpty) {
-      _showStatus(
-        'Register a face before checking for a match.',
-        isError: true,
-      );
-      return;
-    }
-
-    setState(() {
-      _isBusy = true;
-      _statusMessage = null;
-      _recognizedImagePath = null;
-      _recognizedNames = [];
-    });
-    try {
-      final image = await _imagePicker.pickImage(source: source);
-      if (image == null) return;
-      await _recognizeImage(image.path);
-    } on Exception catch (error, stackTrace) {
-      debugPrint('Face recognition failed: $error\n$stackTrace');
-      _showStatus('Could not analyze this image.', isError: true);
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
-    }
-  }
-
-  Future<void> _recognizeImage(String imagePath) async {
-    final result = await _faceVerification
-        .identifyAllUsersFromImagePathWithBoundingBoxes(
-          imagePath: imagePath,
-          threshold: 0.70,
-        );
-    final names = result.userIds
-        .map((id) => _registeredFaces[id] ?? _displayId(id))
-        .toList();
-    if (mounted) {
-      setState(() {
-        _recognizedImagePath = result.annotatedImagePath;
-        _recognizedNames = names;
-      });
-    }
-
-    _showStatus(
-      result.detectedFaceCount == 0
-          ? 'No faces were detected in this image.'
-          : names.isEmpty
-          ? 'Detected ${result.detectedFaceCount} face(s), but none matched a registered person.'
-          : 'Match found: ${names.join(', ')}',
-      isError: result.detectedFaceCount > 0 && names.isEmpty,
-    );
-  }
-
   Future<void> _openLiveCamera() async {
     if (_isBusy) return;
-    if (_registeredFaces.isEmpty) {
-      _showStatus(
-        'Register a face before checking for a match.',
-        isError: true,
-      );
+    if (_registeredFaces.isEmpty &&
+        _controller.mode.value == FaceRecognitionMode.attendance) {
+      _showStatus('Register a face before taking attendance.', isError: true);
       return;
     }
 
@@ -296,8 +296,8 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
       _liveAnnotatedImageBytes = null;
       _liveFaceCount = 0;
       _liveMatchedNames = [];
-      _recognizedImagePath = null;
-      _recognizedNames = [];
+      _liveMatchedIds = [];
+      _handledUnregisteredDetection = false;
     });
     await _initializeLiveCamera();
   }
@@ -458,14 +458,112 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
         _liveAnnotatedImageBytes = result.annotatedImageBytes;
         _liveFaceCount = result.detectedFaceCount;
         _cameraError = null;
-        _liveMatchedNames = result.userIds
-            .map((id) => _registeredFaces[id] ?? _displayId(id))
+        _liveMatchedIds = result.userIds
+            .where(_registeredFaces.containsKey)
+            .toList();
+        _liveMatchedNames = _liveMatchedIds
+            .map((id) => _registeredFaces[id]!)
             .toList();
       });
+      if (result.detectedFaceCount == 0) {
+        _handledUnregisteredDetection = false;
+      } else if (_controller.mode.value == FaceRecognitionMode.registration &&
+          result.detectedFaceCount == 1 &&
+          _liveMatchedIds.isEmpty &&
+          !_handledUnregisteredDetection &&
+          !_registrationPromptOpen) {
+        _handledUnregisteredDetection = true;
+        await _promptToRegisterLiveFace(sourcePath, controller);
+      }
     } on Exception catch (error, stackTrace) {
       debugPrint('Live face recognition failed: $error\n$stackTrace');
     } finally {
       _isProcessingLiveFrame = false;
+    }
+  }
+
+  Future<void> _promptToRegisterLiveFace(
+    String imagePath,
+    CameraController cameraController,
+  ) async {
+    if (_registrationPromptOpen || !mounted) return;
+    _registrationPromptOpen = true;
+    var streamPaused = false;
+    try {
+      if (cameraController.value.isStreamingImages) {
+        await cameraController.stopImageStream();
+        streamPaused = true;
+      }
+      if (!mounted) return;
+
+      final name = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const _LiveRegistrationDialog(),
+      );
+      if (name == null || name.trim().isEmpty || !mounted) return;
+
+      setState(() {
+        _isBusy = true;
+        _statusMessage = null;
+      });
+      final personId = _personIdFor(name.trim());
+      await _faceVerification.registerFromImagePath(
+        id: personId,
+        imagePath: imagePath,
+        imageId: 'sample_${DateTime.now().microsecondsSinceEpoch}',
+        name: name.trim(),
+      );
+      var photoSaved = true;
+      try {
+        await _saveRegisteredPhoto(imagePath, personId);
+      } on Exception catch (error, stackTrace) {
+        debugPrint(
+          'Face registered, but profile photo could not be saved: '
+          '$error\n$stackTrace',
+        );
+        photoSaved = false;
+      }
+      await _refreshRegisteredFaces();
+      _showStatus(
+        photoSaved
+            ? 'Registered a face for ${name.trim()}.'
+            : 'Registered a face for ${name.trim()}, but could not save its profile photo.',
+        isError: !photoSaved,
+      );
+    } on CameraException catch (error, stackTrace) {
+      debugPrint('Could not pause registration camera: $error\n$stackTrace');
+      _showStatus('Could not pause the live camera.', isError: true);
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Live face registration failed: $error\n$stackTrace');
+      _showStatus(
+        'Could not register this face. Keep one clear face in view and try again.',
+        isError: true,
+      );
+    } finally {
+      _isBusy = false;
+      _registrationPromptOpen = false;
+      if (mounted) setState(() {});
+      if (streamPaused && _isLiveCameraOpen && _isInForeground) {
+        await _resumeLiveImageStream(cameraController);
+      }
+    }
+  }
+
+  Future<void> _markAttendance(String personId) async {
+    final name = _registeredFaces[personId];
+    if (name == null || _controller.isAttendanceMarked(personId)) return;
+    try {
+      final added = await _controller.markAttendance(personId, name);
+      if (added) {
+        _showStatus('Attendance confirmed for $name.');
+      }
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Could not save face attendance: $error\n$stackTrace');
+      _showStatus(
+        'Could not save attendance. Please try again.',
+        isError: true,
+      );
     }
   }
 
@@ -514,50 +612,6 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
       DeviceOrientation.portraitDown => 180,
       DeviceOrientation.landscapeRight => 270,
     };
-  }
-
-  Future<void> _captureAndRecognize() async {
-    final controller = _cameraController;
-    if (_isBusy || controller == null || !controller.value.isInitialized) {
-      return;
-    }
-
-    setState(() {
-      _isBusy = true;
-      _statusMessage = null;
-    });
-    try {
-      await _pauseLiveImageStream(controller);
-      final image = await controller.takePicture();
-      await _recognizeImage(image.path);
-    } on CameraException catch (error, stackTrace) {
-      debugPrint(
-        'Could not capture face-recognition image: $error\n$stackTrace',
-      );
-      _showStatus('Could not capture an image.', isError: true);
-    } on Exception catch (error, stackTrace) {
-      debugPrint('Live face recognition failed: $error\n$stackTrace');
-      _showStatus('Could not analyze this image.', isError: true);
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
-      if (_isLiveCameraOpen && _isInForeground) {
-        await _resumeLiveImageStream(controller);
-      }
-    }
-  }
-
-  Future<void> _pauseLiveImageStream(CameraController controller) async {
-    if (!controller.value.isStreamingImages) return;
-    try {
-      await controller.stopImageStream();
-    } on CameraException catch (error, stackTrace) {
-      debugPrint(
-        'Could not pause face-recognition stream: $error\n$stackTrace',
-      );
-    }
-    while (_isProcessingLiveFrame) {
-      await Future<void>.delayed(const Duration(milliseconds: 25));
-    }
   }
 
   Future<void> _resumeLiveImageStream(CameraController controller) async {
@@ -749,279 +803,372 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen>
       );
     }
 
+    if (_isLiveCameraOpen) {
+      return _buildLiveCameraScreen();
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Face Recognition')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Register and check a face',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Face matching runs on this device. Register a clear, single-face '
-            'photo, then check another photo or see face boxes and names on '
-            'the live camera preview.',
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Register a face',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _nameController,
-                    enabled: !_isBusy && !_isLiveCameraOpen,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Person name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+      body: Obx(
+        () => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Face registration and student attendance',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Register students using a photo or the live camera. Use live '
+              'attendance to confirm each registered student once per day.',
+            ),
+            const SizedBox(height: 16),
+            SegmentedButton<FaceRecognitionMode>(
+              segments: const [
+                ButtonSegment(
+                  value: FaceRecognitionMode.registration,
+                  label: Text('Registration'),
+                  icon: Icon(Icons.person_add_alt_1),
+                ),
+                ButtonSegment(
+                  value: FaceRecognitionMode.attendance,
+                  label: Text('Attendance'),
+                  icon: Icon(Icons.how_to_reg),
+                ),
+              ],
+              selected: {_controller.mode.value},
+              onSelectionChanged: (selection) {
+                if (selection.isNotEmpty) {
+                  _controller.mode.value = selection.first;
+                  setState(() {
+                    _statusMessage = null;
+                    _liveMatchedIds = [];
+                    _liveMatchedNames = [];
+                  });
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            if (_controller.mode.value == FaceRecognitionMode.registration)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FilledButton.icon(
-                        onPressed: _isBusy || _isLiveCameraOpen
-                            ? null
-                            : () => _pickAndRegister(ImageSource.camera),
-                        icon: const Icon(Icons.camera_alt_outlined),
-                        label: const Text('Register with camera'),
+                      Text(
+                        'Register a face',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _isBusy || _isLiveCameraOpen
-                            ? null
-                            : () => _pickAndRegister(ImageSource.gallery),
-                        icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text('Register from gallery'),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _nameController,
+                        enabled: !_isBusy && !_isLiveCameraOpen,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Person name',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _isBusy || _isLiveCameraOpen
+                                ? null
+                                : () => _pickAndRegister(ImageSource.camera),
+                            icon: const Icon(Icons.camera_alt_outlined),
+                            label: const Text('Register with camera'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _isBusy || _isLiveCameraOpen
+                                ? null
+                                : () => _pickAndRegister(ImageSource.gallery),
+                            icon: const Icon(Icons.photo_library_outlined),
+                            label: const Text('Register from gallery'),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: _isBusy || _isLiveCameraOpen
+                                ? null
+                                : _openLiveCamera,
+                            icon: const Icon(Icons.videocam_outlined),
+                            label: const Text('Live registration'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Check for a match',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                ),
+              )
+            else
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: _isBusy || _isLiveCameraOpen
-                            ? null
-                            : () => _pickAndRecognize(ImageSource.gallery),
-                        icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text('Check gallery image'),
+                      Text(
+                        'Student attendance',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _isBusy || _isLiveCameraOpen
-                            ? null
-                            : () => _pickAndRecognize(ImageSource.camera),
-                        icon: const Icon(Icons.add_a_photo_outlined),
-                        label: const Text('Check camera photo'),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Recognized students can confirm their attendance '
+                        'from the live camera.',
                       ),
-                      FilledButton.tonalIcon(
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
                         onPressed: _isBusy || _isLiveCameraOpen
                             ? null
                             : _openLiveCamera,
                         icon: const Icon(Icons.videocam_outlined),
-                        label: const Text('Live camera'),
+                        label: const Text('Live attendance'),
                       ),
                     ],
                   ),
-                  if (_isLiveCameraOpen) ...[
-                    const SizedBox(height: 16),
-                    _buildLiveCameraPanel(),
+                ),
+              ),
+            if (_controller.mode.value == FaceRecognitionMode.attendance) ...[
+              const SizedBox(height: 16),
+              Text(
+                "Today's attendance log",
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Obx(() {
+                final logs = _controller.attendanceLogs;
+                if (logs.isEmpty) {
+                  return const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.history),
+                      title: Text('No attendance recorded today'),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    for (final entry in logs)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.check_circle_outline),
+                          title: Text(entry.name),
+                          subtitle: Text(
+                            DateFormat(
+                              'dd MMM yyyy, hh:mm a',
+                            ).format(entry.markedAt.toLocal()),
+                          ),
+                        ),
+                      ),
                   ],
-                ],
+                );
+              }),
+            ],
+            if (_isBusy) ...[
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(),
+            ],
+            if (_statusMessage case final message?) ...[
+              const SizedBox(height: 12),
+              Text(
+                message,
+                style: TextStyle(
+                  color: _statusIsError
+                      ? Theme.of(context).colorScheme.error
+                      : Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ),
-          if (_isBusy) ...[
-            const SizedBox(height: 12),
-            const LinearProgressIndicator(),
-          ],
-          if (_statusMessage case final message?) ...[
-            const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 16),
             Text(
-              message,
-              style: TextStyle(
-                color: _statusIsError
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
+              'Registered students',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ],
-          if (_recognizedImagePath case final imagePath?) ...[
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: ColoredBox(
-                color: Colors.black87,
-                child: SizedBox(
-                  height: 300,
-                  child: Image.file(File(imagePath), fit: BoxFit.contain),
-                ),
-              ),
-            ),
-            if (_recognizedNames.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  'Recognized: ${_recognizedNames.join(', ')}',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-          ],
-          const SizedBox(height: 16),
-          Text(
-            'Registered faces',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (_registeredFaces.isEmpty)
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.face_retouching_off),
-                title: Text('No faces registered yet'),
-              ),
-            )
-          else
-            for (final entry in _registeredFaces.entries)
-              Card(
+            const SizedBox(height: 8),
+            if (_registeredFaces.isEmpty)
+              const Card(
                 child: ListTile(
-                  leading: _registeredAvatar(entry.key),
-                  title: Text(entry.value),
-                  subtitle: Text('ID: ${entry.key}'),
-                  trailing: IconButton(
-                    tooltip: 'Remove registered face',
-                    onPressed: _isBusy
-                        ? null
-                        : () => _deleteRegisteredFace(entry.key),
-                    icon: const Icon(Icons.delete_outline),
+                  leading: Icon(Icons.face_retouching_off),
+                  title: Text('No faces registered yet'),
+                ),
+              )
+            else
+              for (final entry in _registeredFaces.entries)
+                Card(
+                  child: ListTile(
+                    leading: _registeredAvatar(entry.key),
+                    title: Text(entry.value),
+                    subtitle: Text('ID: ${entry.key}'),
+                    trailing: IconButton(
+                      tooltip: 'Remove registered face',
+                      onPressed: _isBusy
+                          ? null
+                          : () => _deleteRegisteredFace(entry.key),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
                   ),
                 ),
-              ),
-          const SizedBox(height: 8),
-          const Text(
-            'Face matching can make mistakes and this module does not perform '
-            'liveness checks. Do not use it as the sole security or access '
-            'control method. Registered face templates are stored locally.',
-          ),
-        ],
+            const SizedBox(height: 8),
+            const Text(
+              'Face matching can make mistakes and this module does not perform '
+              'liveness checks. Confirm attendance only with appropriate '
+              'permission. Registered face templates are stored locally.',
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildLiveCameraPanel() {
+  Widget _buildLiveCameraScreen() {
     final controller = _cameraController;
     final annotatedImageBytes = _liveAnnotatedImageBytes;
-    final liveMessage = _liveFaceCount == 0
-        ? 'Scanning for faces...'
-        : _liveMatchedNames.isEmpty
-        ? 'Detected $_liveFaceCount face(s); no registered match.'
-        : 'Recognized: ${_liveMatchedNames.join(', ')}';
-    return Column(
-      children: [
-        if (controller != null && controller.value.isInitialized)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: controller.value.aspectRatio,
-              child: CameraPreview(
-                controller,
-                child: annotatedImageBytes == null
-                    ? null
-                    : Image.memory(
-                        annotatedImageBytes,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                      ),
-              ),
-            ),
-          )
-        else
-          Container(
-            height: 240,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: _cameraError != null
-                ? Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      _cameraError!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _controller.mode.value == FaceRecognitionMode.registration
+              ? 'Live registration'
+              : 'Live attendance',
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Close camera',
+            onPressed: _isBusy ? null : _closeLiveCamera,
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ClipRect(
+              child: controller != null && controller.value.isInitialized
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CameraPreview(controller),
+                        if (annotatedImageBytes != null)
+                          Image.memory(
+                            annotatedImageBytes,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                          ),
+                      ],
+                    )
+                  : ColoredBox(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      child: Center(
+                        child: _cameraError != null
+                            ? Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  _cameraError!,
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                            : const CircularProgressIndicator(),
                       ),
                     ),
-                  )
-                : const CircularProgressIndicator(),
+            ),
           ),
-        if (controller != null && controller.value.isInitialized) ...[
-          const SizedBox(height: 8),
           if (_cameraError case final error?)
-            Align(
-              alignment: Alignment.centerLeft,
+            Padding(
+              padding: const EdgeInsets.all(12),
               child: Text(
                 error,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             )
+          else if (_controller.mode.value == FaceRecognitionMode.attendance)
+            _buildLiveAttendanceCards()
           else
-            Align(
-              alignment: Alignment.centerLeft,
+            Padding(
+              padding: const EdgeInsets.all(12),
               child: Text(
-                liveMessage,
-                style: Theme.of(context).textTheme.bodyMedium,
+                _liveMatchedNames.isEmpty
+                    ? (_liveFaceCount == 0
+                          ? 'Scanning for a face...'
+                          : 'No registered match. Keep one face in view to register.')
+                    : 'Recognized: ${_liveMatchedNames.join(', ')}',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          if (_statusMessage case final message?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _statusIsError
+                      ? Theme.of(context).colorScheme.error
+                      : Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
         ],
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
+      ),
+    );
+  }
+
+  Widget _buildLiveAttendanceCards() {
+    return Obx(() {
+      if (!_controller.attendanceReady.value) {
+        return const Padding(
+          padding: EdgeInsets.all(12),
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      if (_liveMatchedIds.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            _liveFaceCount == 0
+                ? 'Scanning for registered students...'
+                : 'No registered student match.',
+            textAlign: TextAlign.center,
+          ),
+        );
+      }
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            FilledButton.icon(
-              onPressed:
-                  _isBusy ||
-                      controller == null ||
-                      !controller.value.isInitialized
-                  ? null
-                  : _captureAndRecognize,
-              icon: const Icon(Icons.center_focus_strong),
-              label: const Text('Check this face'),
-            ),
-            TextButton(
-              onPressed: _isBusy ? null : _closeLiveCamera,
-              child: const Text('Close camera'),
-            ),
+            for (final personId in _liveMatchedIds)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.face_retouching_natural),
+                  title: Text(_registeredFaces[personId] ?? 'Student'),
+                  subtitle: Text(
+                    _controller.isAttendanceMarked(personId)
+                        ? 'Attendance already confirmed'
+                        : 'Registered student detected',
+                  ),
+                  trailing: _controller.isAttendanceMarked(personId)
+                      ? const Icon(Icons.check_circle, color: Colors.green)
+                      : _controller.pendingAttendanceIds.contains(personId)
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : FilledButton(
+                          onPressed: () => _markAttendance(personId),
+                          child: const Text("I'm in"),
+                        ),
+                ),
+              ),
           ],
         ),
-      ],
-    );
+      );
+    });
   }
 }

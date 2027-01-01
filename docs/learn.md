@@ -190,3 +190,22 @@ flutter_projects/ashraff-project/build/app/outputs/flutter-apk/
 // Face Reconition
 // 
 
+
+TODO FOR FACE RECOGNITION
+
+// Face Registration - Not show direct regitration popup 
+// SHow Bottom Msg 
+// Center Square should be there.. 
+// Employee Code 
+// Location - Restrict 
+// Checkout button 
+// Logs for everything.. 
+// Attendance FLow - Button clikc - fetch location - check for nearby offices - if found more than 1 - then ask for office selection - if it matches then uesr can mark as Check in - 
+
+// Live attendance detection - if check in user is there - then ask for check ot - rest same - 
+
+// Registration - Name, Employee Code, Center Face, ask at bottom - register button as employee -
+// Office List 
+// Separet module for registration and attendance 
+// INternet queue operation - 
+

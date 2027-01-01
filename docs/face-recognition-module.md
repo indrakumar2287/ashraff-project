@@ -11,7 +11,8 @@ faces and reports face features.
 | File | Responsibility |
 | --- | --- |
 | `pubspec.yaml` | Add the on-device `face_verification` engine. |
-| `lib/screens/face_recognition/face_recognition_screen.dart` | Register samples, annotate selected/captured images and live frames, retain profile photos, and manage registrations. |
+| `lib/screens/face_recognition/face_recognition_controller.dart` | Manage registration/attendance mode and once-per-day local attendance records with GetX. |
+| `lib/screens/face_recognition/face_recognition_screen.dart` | Register samples, annotate live frames, retain profile photos, and present attendance confirmation. |
 | `lib/route_names.dart` | Define the face-recognition route. |
 | `lib/services/app_pages.dart` | Register the screen with GetX. |
 | `lib/screens/home_screen.dart` | Add the Face Recognition home tile. |
@@ -30,7 +31,7 @@ The flow is:
 2. The model converts the face crop into an embedding vector.
 3. The embedding is saved locally in the package's SQLite database, keyed by a
    generated person ID and a unique sample ID.
-4. Verification embeds each detected face in the test image, compares it with
+4. Verification embeds each detected face in a live frame, compares it with
    registered vectors using cosine similarity, and returns a matching person ID
    when the score meets the configured `0.70` threshold.
 
@@ -51,6 +52,7 @@ Flutter exception.
 
 ```dart
 await _faceVerification.init(numThreads: 2);
+await _controller.loadAttendance();
 _isReady = true;
 await _refreshRegisteredFaces();
 ```
@@ -58,7 +60,7 @@ await _refreshRegisteredFaces();
 ### `_refreshRegisteredFaces`
 
 Reads local face records and creates the ID-to-display-name map shown in the
-registered-faces list and recognition result.
+registered-students list and live-camera labels.
 
 ### `_pickAndRegister`
 
@@ -78,36 +80,27 @@ await _faceVerification.registerFromImagePath(
 );
 ```
 
-### `_pickAndRecognize` and `_recognizeImage`
+### Live registration and attendance
 
-The image picker can provide either a gallery photo or a camera photo.
-`_recognizeImage` identifies every face and asks the package to render its
-bounding box and matched registered name into an annotated image. The screen
-shows that annotated image along with the recognition result.
+The screen switches between **Registration** and **Attendance** using a
+GetX-managed mode. Registration offers camera, gallery, and full-screen live
+registration. During live registration, a single unrecognized face pauses the
+stream and prompts for a name; submitting the name registers the current frame.
+A recognized face shows its registered name instead of the registration
+prompt. Attendance offers only the full-screen live camera. Only registered
+matches are shown. **I'm in** confirms a student's attendance; confirmation is
+stored locally for the current calendar day, and the card changes to
+**Attendance already confirmed** rather than offering the button again.
+Each confirmation also stores the student's name and local date/time in
+today's attendance log, shown in the Attendance section.
 
-```dart
-final result = await _faceVerification
-    .identifyAllUsersFromImagePathWithBoundingBoxes(
-  imagePath: imagePath,
-  threshold: 0.70,
-);
-
-setState(() {
-  _recognizedImagePath = result.annotatedImagePath;
-  _recognizedNames = result.userIds
-      .map((id) => _registeredFaces[id] ?? _displayId(id))
-      .toList();
-});
-```
-
-### `_openLiveCamera`, `_initializeLiveCamera`, and `_captureAndRecognize`
+### `_openLiveCamera`, `_initializeLiveCamera`, and `_recognizeLiveFrame`
 
 `_openLiveCamera` starts an Android NV21 image stream from the front camera,
 falling back to another available camera. `_recognizeLiveFrame` converts and
 rotates each sampled frame, asks the package to identify faces and render
-bounding boxes/names, then displays the annotated frame over the preview.
-**Check this face** pauses the stream, analyzes a full-resolution still, and
-resumes the stream.
+bounding boxes/names, then displays the annotated frame over the full-screen
+preview.
 
 ```dart
 final result = await _faceVerification
@@ -139,16 +132,6 @@ await _faceVerification.registerFromImagePath(
 await _saveRegisteredPhoto(image.path, personId);
 ```
 
-The still capture uses:
-
-```dart
-final image = await controller.takePicture();
-await _recognizeImage(image.path);
-```
-
-The Face Detection module likewise crops each detected face from the selected
-photo for its result-card thumbnail.
-
 ### `_deleteRegisteredFace`
 
 Confirms the action and removes all local samples for the selected person.
@@ -172,8 +155,8 @@ Register and compare faces only with appropriate permission.
 
 ## Platform permissions
 
-Android already declares `android.permission.CAMERA`. The gallery action uses
-the system image picker.
+Android already declares `android.permission.CAMERA`. The registration camera
+and gallery actions use the system image picker.
 
 ## Android native runtime packaging
 
